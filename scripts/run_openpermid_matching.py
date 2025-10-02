@@ -28,7 +28,7 @@ def select_best_match(candidates: pd.DataFrame, query_name: str):
     if candidates is None or len(candidates)==0:
         return None
     # Try common organization name fields
-    for name_col in ['Name','Organization Name','OrganizationName','Organization','OrgName']:
+    for name_col in ['Match OrgName','Name','Organization Name','OrganizationName','Organization','OrgName']:
         if name_col in candidates.columns:
             cand_names = candidates[name_col].astype(str).tolist()
             break
@@ -86,7 +86,7 @@ def run_match(input_csv: str, output_csv: str, token: str, num_matches: int = 3)
     results = []
     # Try to find a LocalID column in API output
     local_col = None
-    for c in ['LocalID','Local Id','localID','localId','RecordID','Record Id','InputID','Input Id']:
+    for c in ['Input_LocalID','LocalID','Local Id','localID','localId','RecordID','Record Id','InputID','Input Id']:
         if c in output.columns:
             local_col = c
             break
@@ -104,11 +104,13 @@ def run_match(input_csv: str, output_csv: str, token: str, num_matches: int = 3)
         if not best:
             continue
         row = best['row']
-        permid = row.get('Organization PermID') or row.get('PermID') or row.get('OrganizationPermID') or row.get('ID')
+        permid_url = row.get('Match OpenPermID') or row.get('Organization PermID') or row.get('PermID') or row.get('OrganizationPermID') or row.get('ID')
+        permid = str(permid_url).rsplit('/',1)[-1] if permid_url else None
         results.append({
             'LocalID': str(local_id),
             'input_name': query_name,
             'selected_permid': permid,
+            'selected_permid_url': permid_url,
             'matched_name': best['best_name'],
             'fuzzy_score': best['fuzzy_score']
         })
